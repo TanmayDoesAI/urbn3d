@@ -7,13 +7,19 @@ export const FAMOUS = {
   jaipur: { size: 1.55, turn: 0, label: 'left', name: { en: 'Hawa Mahal', hi: 'हवा महल' } },
   ahmedabad: { size: 2.2, turn: 0, label: 'left', hides: ['mumbai'], name: { en: 'Jama Masjid', hi: 'जामा मस्जिद' } },
   kolkata: { size: 3.6, turn: 0, yaw: -0.05, name: { en: 'Howrah Bridge', hi: 'हावड़ा ब्रिज' } },
-  mumbai: { size: 1.55, turn: 0, label: 'left', aside: [-0.15, -0.1], name: { en: 'Gateway of India', hi: 'गेटवे ऑफ़ इंडिया' } },
+  mumbai: {
+    size: 1.55,
+    turn: 0,
+    label: 'left',
+    aside: [-0.15, -0.1],
+    hides: ['pune'],
+    name: { en: 'Gateway of India', hi: 'गेटवे ऑफ़ इंडिया' },
+  },
   hyderabad: { size: 1.75, turn: 0, label: 'right', hides: ['bangalore'], name: { en: 'Charminar', hi: 'चारमीनार' } },
   // so close to Mumbai that both stand a little aside
   pune: {
     size: 1.25,
     turn: 0,
-    label: 'right',
     aside: [0.75, 0.4],
     hides: ['bangalore', 'hyderabad'],
     name: { en: 'Shaniwar Wada', hi: 'शनिवार वाड़ा' },

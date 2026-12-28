@@ -21,7 +21,7 @@ const all = (list) => list.filter(({ make }) => make),
   // reach: metres from the middle that belong to it. fine: metres, smaller triangles are left out
   MODELS = {
     delhi: { from: LUTYENS, index: 4, reach: 45, fine: 0.35 },
-    mumbai: { from: FORT, index: 0, reach: 40, fine: 0.3 },
+    mumbai: { from: FORT, index: 0, reach: 40, fine: 0.12 },
     hyderabad: { from: HYDERABAD, index: 2, reach: 26, fine: 0.25 },
     jaipur: { from: JAIPUR, index: 0, reach: 40, fine: 0.25 },
     kolkata: {
@@ -33,7 +33,7 @@ const all = (list) => list.filter(({ make }) => make),
     },
     ahmedabad: { from: AHMEDABAD, index: 0, reach: 75, fine: 0.3 },
     // the Delhi Gate, which looks to the north, between its two bastions
-    pune: { from: [WADA], index: 0, reach: 17, fine: 0.2, at: { x: 85.2, z: 146, angle: Math.PI } },
+    pune: { from: [WADA], index: 0, reach: 16.2, fine: 0.15, at: { x: 85.2, z: 146, angle: Math.PI } },
     bangalore: { make: makeVidhanaSoudha, angle: VIDHANA_SOUDHA.angle, reach: 140, fine: 0.4 },
   };
 
