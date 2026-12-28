@@ -14,7 +14,8 @@ const FIRST = ['net.json', 'buses.json', 'names.json'],
  * src/core/data.js
  */
 const script = (name, how = '') => `<link rel="modulepreload" href="./${name}" ${how} crossorigin>`,
-  style = (name) => `<link rel="stylesheet" href="./${name}" crossorigin>`,
+  // only loaded: the scripts put it to use, so it does not hold up the first picture
+  style = (name) => `<link rel="preload" as="style" href="./${name}" crossorigin>`,
   font = (name) => `<link rel="preload" as="font" type="font/woff2" href="./${name}" crossorigin>`,
   data = (folder, names, how = '') =>
     names

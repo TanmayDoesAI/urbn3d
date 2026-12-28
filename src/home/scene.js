@@ -130,9 +130,10 @@ const modelShape = ({ bytes, head, from }, id) => {
   return { geometry, high: high * scale, wide: wide * scale, reach: geometry.boundingSphere.radius };
 };
 
-/** cities: [{ id, lat, lon }]. Throws where there is no WebGL */
+/** cities: [{ id, lat, lon }]. Throws where there is no WebGL 2 */
 export async function makeScene(canvas, cities) {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
+  if (!renderer.capabilities.isWebGL2) throw new Error('needs WebGL 2');
   renderer.debug.checkShaderErrors = import.meta.env.DEV; // looking for errors makes the page wait for each program
   renderer.outputColorSpace = LinearSRGBColorSpace; // the shaders do it
   const [land, models, landPicture, maps] = await Promise.all([

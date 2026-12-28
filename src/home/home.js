@@ -130,7 +130,12 @@ const makeSharpness = (set) => {
 const start = async () => {
   const { makeScene } = await import('./scene.js'),
     canvas = $('#india'),
-    india = await makeScene(canvas, pins),
+    // a phone that just came online, or a graphics chip that was busy: the second try mostly works
+    india = await makeScene(canvas, pins).catch(async (error) => {
+      console.warn('Trying 3D again:', error.message);
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      return makeScene(canvas, pins);
+    }),
     { camera, places } = india;
   let width, height, isTall, overview;
   const sharpness = makeSharpness((density) => india.resize(width, height, density));
