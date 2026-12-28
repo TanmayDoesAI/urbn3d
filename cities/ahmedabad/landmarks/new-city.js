@@ -1,9 +1,10 @@
 import { isWithin, level, rim } from '../../../src/engine/city/airport-parts.js';
 import { crowd, rowOfTrees, scatterTrees } from '../../../src/engine/city/gardens.js';
 import { ARCADE, ARCHES, CARVED, CURTAIN, GLOW, HOMES, JALI, NICHES, PANELS, PLAIN, SLATS, STONE } from '../../../src/engine/city/landmark-builder.js'; // prettier-ignore
-import { chhatri, dome, oval, stadium, strut } from '../../../src/engine/city/landmark-parts.js';
+import { chhatri, dome, oval, stadium } from '../../../src/engine/city/landmark-parts.js';
 import * as part from '../../../src/engine/city/monument-parts.js';
 import { finial, plot, shikhara } from '../../../src/engine/city/palace-parts.js';
+import { ADALAJ } from './adalaj.js';
 import { EAVE, lowDome, PALE, SAND } from './old-city.js';
 import OUTLINES from './outlines.json';
 
@@ -404,81 +405,6 @@ const sarkhej = {
   },
 };
 
-/** The stepwell of Adalaj, 1498: five floors down to the water. From above one sees only its long stone rim and the openings in it */
-const adalaj = {
-  ...{ x: 892.5, z: -15978, angle: 0, room: [44, 110], isClear: true },
-  people: crowd([-18, 22, 18, 33], 20),
-  trees: scatterTrees([-52, -66, 58, 46], 44, { high: [8, 13], isFree: (x) => Math.abs(x) > 21, seed: 6 }),
-  make(b) {
-    level(b, plot(40, 88, 0, -10), 0.3, [0.42, 0.36, 0.27]);
-    const TOP = 2.6;
-    /** A hole in the plinth with galleries that go down in the dark. sides: of its outline */
-    const shaftDown = (outline) => {
-      const [x, z] = middleOf(outline);
-      let last = outline;
-      for (let k = 0; k < 6; k++) {
-        const next = outline.map(([px, pz]) => [x + (px - x) * (1 - (k + 1) * 0.12), z + (pz - z) * (1 - (k + 1) * 0.12)]),
-          y = TOP + 0.02 - k * 0.42,
-          shade = SAND.map((v) => v * 0.78 * 0.62 ** k);
-        last.forEach((p, i) => {
-          const j = (i + 1) % last.length;
-          const [q, r, s] = [last[j], next[j], next[i]];
-          const isTurned = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) > 0,
-            ledge = [[p[0], y, p[1]], [q[0], y, q[1]], [r[0], y, r[1]], [s[0], y, s[1]]], // prettier-ignore
-            fall = [[s[0], y, s[1]], [r[0], y, r[1]], [r[0], y - 0.42, r[1]], [s[0], y - 0.42, s[1]]]; // prettier-ignore
-          b.quad(isTurned ? ledge.toReversed() : ledge, shade);
-          b.quad(
-            isTurned ? fall : fall.toReversed(),
-            shade.map((v) => v * 0.5),
-          );
-        });
-        last = next;
-      }
-      level(b, last, 0.12, [0.012, 0.03, 0.03]);
-    };
-    const eight = (x, z, r) => Array.from({ length: 8 }, (_, i) => [x + Math.cos(((i + 0.5) / 8) * 6.2832) * r, z + Math.sin(((i + 0.5) / 8) * 6.2832) * r]); // prettier-ignore
-    const holes = [eight(0, -36, 5), eight(0, -19, 7), plot(8, 6, 0, -6), plot(8, 6, 0, 4), plot(8, 8, 0, 15)];
-    // the plinth: strips around the holes, with a carved band and a low wall
-    b.walls(plot(19, 76, 0, -14), 0, TOP, SAND, { wall: CARVED, bay: 4, storey: TOP }, false);
-    for (let z = -52; z < 24; z += 1) {
-      const cuts = holes.flatMap((hole) => {
-        const xs = hole.flatMap(([ax, az], i) => {
-          const [bx, bz] = hole[(i + 1) % hole.length];
-          return az > z + 0.5 != bz > z + 0.5 ? [ax + ((bx - ax) * (z + 0.5 - az)) / (bz - az)] : [];
-        });
-        return xs.length > 1 ? [[Math.min(...xs), Math.max(...xs)]] : [];
-      });
-      const [from, to] = cuts[0] ?? [0, 0];
-      for (const [p, q] of [[-9.5, from], [to, 9.5]]) b.quad([[p, TOP, z + 1], [q, TOP, z + 1], [q, TOP, z], [p, TOP, z]], [0.45, 0.33, 0.21]); // prettier-ignore
-    }
-    for (const hole of holes) {
-      shaftDown(hole);
-      rim(b, hole, TOP, [[0, 0.7], [0.5, 0.7], [0.5, 0]], PALE); // prettier-ignore
-      b.walls(hole.toReversed(), TOP, 0.7, PALE, {}, false);
-    }
-    // the stairs come from three sides and meet below an octagon in the south
-    for (const [x, z, turn] of [
-      [0, 24, 0],
-      [-9.5, 15, Math.PI / 2],
-      [9.5, 15, -Math.PI / 2],
-    ]) {
-      // prettier-ignore
-      b.moveTo(892.5 + x, -15978 + z, turn);
-      for (const side of [-1, 1]) {
-        b.box([1, 2, 8.6], [side * 3.4, 0, 4.3], SAND, { wall: CARVED });
-        chhatri(b, 1, 3, [side * 3.4, 2, 7.8], PALE, { kind: 'half', columns: 6 });
-      }
-      for (let k = 0; k < 8; k++)
-        b.box(
-          [5.8, 0.3, 1],
-          [0, 0.3 - k * 0.001, 7.8 - k * 1],
-          SAND.map((v) => v * (1 - k * 0.11)),
-        );
-    }
-    b.moveTo(892.5, -15978);
-    for (const z of [-46, -28, -11, -1, 9]) for (const side of [-1, 1]) strut(b, [side * 9, TOP, z], [side * 9, TOP + 1.2, z], 0.3, 0.2, PALE, 6); // prettier-ignore
-  },
-};
 /** The stepwell of Dada Hari near the old city, 1499 */
 const dadaHari = {
   ...{ x: 3547, z: -2104, angle: Math.PI / 2, room: [16, 80] },
@@ -517,4 +443,4 @@ const hospital = {
   },
 };
 
-export const NEW_CITY = [hospital, motera, ashram, iim, sanskar, gufa, iskcon, scienceCity, kankaria, sarkhej, adalaj, dadaHari];
+export const NEW_CITY = [hospital, motera, ashram, iim, sanskar, gufa, iskcon, scienceCity, kankaria, sarkhej, ADALAJ, dadaHari];

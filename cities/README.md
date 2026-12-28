@@ -78,6 +78,8 @@ A sight with `isFar: true` is in the list but not on the tour.
 
 `cities/mumbai/landmarks/fort.js` is a good one to start from. A landmark is `{ x, z, angle, room, boxes, trees, people, make(b) }`, and `landmarkSet` puts them together.
 
+What lies below the ground, such as a stepwell, goes into its `pit`: `{ y, holes, make(b) }`. The ground is open inside of the `holes`, which are outlines at the height `y`, and what `make` builds shows there and nowhere else. It needs a floor and walls all around, and nothing above may cover the holes. `cities/ahmedabad/landmarks/adalaj.js` has one.
+
 | File in `src/engine/city` | Pieces                                                                                        |
 | ------------------------- | --------------------------------------------------------------------------------------------- |
 | `landmark-builder.js`     | `b` itself: walls, tiers, round shapes, vaults, and what a wall is made of (`STONE`, `JALI`…) |

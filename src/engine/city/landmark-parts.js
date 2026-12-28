@@ -241,15 +241,36 @@ export const fromMap = (points, { x, z, angle = 0 }) => {
 /**
  * Puts the landmarks of a city together. Each: { x, z, angle, room: [width, depth] around it where no plain houses are, isClear: no trees
  * either, up: metres of its floor above the streets, on a hill, boxes: [[x, z, width, depth, height]] for its shadow, in its own metres, make: (b) => …,
- * trees: [[x, z, kind, height]], people: [[x, z, y, angle]], see gardens.js }
+ * trees: [[x, z, kind, height]], people: [[x, z, y, angle]], see gardens.js, pit: { y, holes, make: (b) => … } for what lies below the ground:
+ * it is only seen through the holes, which are outlines at the height y. Nothing else of the landmark may cover them }
  */
 export const landmarkSet = (list) => {
   const rooms = [],
     clearings = [],
     boxes = [],
     trees = [],
-    people = [];
-  for (const { x, z, angle = 0, up = 0, room, isClear, boxes: own = [], trees: planted = [], people: visitors = [] } of list) {
+    people = [],
+    pits = [];
+  const built =
+    ({ x, z, angle = 0, up = 0, make }) =>
+    () => {
+      const b = makeBuilder(STONE);
+      b.moveTo(x, z, angle, up);
+      make(b);
+      return b.finish();
+    };
+  for (const {
+    x,
+    z,
+    angle = 0,
+    up = 0,
+    room,
+    isClear,
+    boxes: own = [],
+    trees: planted = [],
+    people: visitors = [],
+    pit,
+  } of list) {
     const [cosine, sine] = [Math.cos(angle), Math.sin(angle)],
       placed = (px, pz) => ({ x: x + px * cosine - pz * sine, z: z + px * sine + pz * cosine });
     for (const [px, pz, kind, high] of planted) trees.push({ ...placed(px, pz), kind, high });
@@ -258,12 +279,10 @@ export const landmarkSet = (list) => {
     if (isClear) clearings.push([x, z, Math.hypot(...room) / 2]);
     for (const [bx, bz, width, depth, height] of own)
       boxes.push([x + bx * cosine - bz * sine, z + bx * sine + bz * cosine, width, depth, angle, height]);
+    if (pit) {
+      const holes = pit.holes.map((hole) => hole.map((point) => Object.values(placed(...point))));
+      pits.push({ y: up + pit.y, holes, make: built({ x, z, angle, up, make: pit.make }) });
+    }
   }
-  const buildings = list.map(({ x, z, angle = 0, up = 0, make }) => () => {
-    const b = makeBuilder(STONE);
-    b.moveTo(x, z, angle, up);
-    make(b);
-    return b.finish();
-  });
-  return { buildings, rooms, clearings, boxes, trees, people };
+  return { buildings: list.map(built), rooms, clearings, boxes, trees, people, pits };
 };
