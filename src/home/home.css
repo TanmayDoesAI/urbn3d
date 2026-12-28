@@ -202,6 +202,13 @@ main p {
   max-width: 27ch;
   font-size: clamp(17px, 1.35vw, 21px);
 }
+.script,
+#language:lang(hi) {
+  /* 'City Names' has just the letters of these words, see tools/site/fonts.js */
+  font-family:
+    'Anek Latin Variable', 'City Names', 'Anek Devanagari Variable', 'Anek Kannada Variable', 'Anek Telugu Variable',
+    'Anek Bangla Variable', 'Anek Gujarati Variable', sans-serif;
+}
 .script {
   font-size: clamp(21px, 2.1vw, 32px);
   font-weight: 500;
