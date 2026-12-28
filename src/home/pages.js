@@ -1,22 +1,23 @@
 /* The first page with the map of India, and a page of its own for every city. Only for the build and the local site: see vite.config.js */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { FAMOUS } from './famous.js';
 
-const readJson = (path) => JSON.parse(readFileSync(path, 'utf8')),
-  INDIA = readJson('src/home/india.json'),
-  LABEL_LEFT = ['jaipur', 'bangalore']; // the others have their name on the right
+const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 
-/** [{ id, name: { en, hi }, lat, lon, isIndian }] */
+/** [{ id, name: { en, hi, … }, lat, lon, isIndian, stations: how many the metro has }], from north to south */
 export const CITIES = readdirSync('cities')
   .filter((id) => existsSync(`cities/${id}/city.json`))
-  .sort()
   .map((id) => {
-    const { name, lat, lon, country = 'IN' } = readJson(`cities/${id}/city.json`);
-    return { id, name, lat, lon, isIndian: country == 'IN' };
-  });
+    const { name, lat, lon, country = 'IN' } = readJson(`cities/${id}/city.json`),
+      net = readJson(`public/data/${id}/net.json`);
+    return { id, name, lat, lon, isIndian: country == 'IN', stations: net.st?.length ?? 0 };
+  })
+  .sort((a, b) => b.isIndian - a.isIndian || b.lat - a.lat);
 export const isCity = (id) => CITIES.some((city) => city.id == id);
 
 const safe = (text) => text.replace(/[&<>"]/g, (sign) => `&#${sign.charCodeAt()};`),
-  named = ({ name }, tag = 'span') => `<${tag}${name.hi ? ` data-hi="${safe(name.hi)}"` : ''}>${safe(name.en)}</${tag}>`;
+  // a text in English that home.js can change to Hindi
+  text = (tag, { en, hi }, attributes = '') => `<${tag}${attributes}${hi ? ` data-hi="${safe(hi)}"` : ''}>${safe(en)}</${tag}>`;
 
 /** For search engines, and for a link that somebody shares. site: where it is online, or nothing */
 const headOf = ({ title, text, path, picture, site }) =>
@@ -35,32 +36,29 @@ const headOf = ({ title, text, path, picture, site }) =>
   ].join('\n    ');
 const withHead = (html, head) => html.replace(/<!-- title and description[^>]*-->/, () => head);
 
-const pictureOf = (id) => {
-  const of = (sky) => `cities/${id}/pictures/small-${sky}.webp`;
-  if (!existsSync(of('day'))) return '<span class="picture"></span>';
-  return `<picture class="picture"><source srcset="/${of('night')}" media="(prefers-color-scheme: dark)" /><img src="/${of('day')}" alt="" width="480" height="300" /></picture>`;
+// the script of the city itself, where that is not the one of Hindi
+const inScript = ({ name }) =>
+  Object.entries(name).find(([lang]) => lang != 'en' && lang != 'hi') ?? (name.hi && ['hi', name.hi]);
+const pinsHtml = () =>
+  CITIES.filter(({ isIndian }) => isIndian)
+    .map(
+      ({ id, name, lat, lon }) =>
+        `<a class="pin ${FAMOUS[id]?.label ?? 'below'}" data-city="${id}" data-place="${lat},${lon}" href="./${id}" tabindex="-1">${text('b', name)}</a>`,
+    )
+    .join('\n      ');
+const cityHtml = (city) => {
+  const { id, name, stations } = city,
+    [lang, local] = inScript(city) ?? [],
+    famous = FAMOUS[id]?.name;
+  return `<article data-about="${id}" inert>
+        ${local ? `<p class="script" lang="${lang}">${safe(local)}</p>` : ''}
+        ${text('h2', name)}
+        <p class="facts">${famous ? text('span', famous) : ''}${stations ? text('span', { en: `${stations} metro stations`, hi: `${stations} मेट्रो स्टेशन` }) : ''}</p>
+        <a class="open" data-city="${id}" href="./${id}">${text('span', { en: `Open ${name.en}`, hi: `${name.hi ?? name.en} खोलें` })}</a>
+      </article>`;
 };
-const pinOf = (city) => {
-  const { west, north, perLon, perLat, size } = INDIA,
-    left = ((city.lon - west) * perLon) / size[0],
-    top = ((north - city.lat) * perLat) / size[1],
-    side = LABEL_LEFT.includes(city.id) ? ' left' : '';
-  return `<a class="pin${side}" data-city="${city.id}" href="./${city.id}" style="left:${(left * 100).toFixed(2)}%;top:${(top * 100).toFixed(2)}%">${pictureOf(city.id)}${named(city, 'b')}</a>`;
-};
-const mapHtml = () => {
-  const [wide, high] = INDIA.size,
-    islets = INDIA.islets.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" />`).join('');
-  return `<nav class="map" aria-label="Map of India" style="aspect-ratio:${wide}/${high}">
-        <svg viewBox="0 0 ${wide} ${high}" aria-hidden="true"><defs><g id="india"><path d="${INDIA.line}" />${islets}</g></defs><use href="#india" class="foot" y="16" /><use href="#india" class="side" y="11" /><use href="#india" class="side" y="6" /><use href="#india" class="top" /></svg>
-        ${CITIES.filter(({ isIndian }) => isIndian)
-          .map(pinOf)
-          .join('\n        ')}
-      </nav>`;
-};
-const listHtml = () =>
-  `<ul class="cities">
-        ${CITIES.map((city) => `<li><a data-city="${city.id}" href="./${city.id}">${pictureOf(city.id)}${named(city, 'b')}</a></li>`).join('\n        ')}
-      </ul>`;
+const railHtml = () =>
+  CITIES.map((city) => `<a data-city="${city.id}" href="./${city.id}">${text('span', city.name)}</a>`).join('\n      ');
 
 export const homePage = (html, site) =>
   withHead(
@@ -71,8 +69,13 @@ export const homePage = (html, site) =>
       ...{ path: '', picture: 'home', site },
     }),
   )
-    .replace('<!-- map -->', mapHtml)
-    .replace('<!-- cities -->', listHtml);
+    .replace('<!-- pins -->', pinsHtml)
+    .replace('<!-- cities -->', () =>
+      CITIES.filter(({ isIndian }) => isIndian)
+        .map(cityHtml)
+        .join('\n      '),
+    )
+    .replace('<!-- rail -->', railHtml);
 /** isFirst: it is the first page itself, on a site for one city */
 export const cityPage = (html, id, site, isFirst = false) => {
   const { name } = CITIES.find((city) => city.id == id);

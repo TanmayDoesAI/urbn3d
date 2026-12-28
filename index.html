@@ -4,8 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <!-- title and description: src/home/pages.js -->
-    <meta name="theme-color" content="#dfe6e4" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0e1218" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0a1622" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icon-180.png" />
     <link rel="manifest" href="manifest.webmanifest" />
@@ -13,26 +12,33 @@
     <script type="module" src="/src/home/home.js"></script>
   </head>
   <body>
+    <canvas id="india" aria-hidden="true"></canvas>
+    <div class="shade" aria-hidden="true"></div>
+    <nav class="pins" aria-hidden="true">
+      <!-- pins -->
+    </nav>
     <header>
-      <b class="mark">urbn3d</b>
+      <button class="mark" id="home" aria-label="urbn3d">urbn3d</button>
       <nav>
+        <span id="clock"></span>
         <button id="language" lang="hi" hidden>हिन्दी</button>
         <a href="https://github.com/prabhat-gp/urbn3d">GitHub</a>
       </nav>
     </header>
     <main>
-      <div class="words">
-        <h1 data-hi="भारत के शहर, 3D में">Indian cities in 3D</h1>
-        <p data-hi="असली सड़कें, इमारतें और मेट्रो, आपके ब्राउज़र में। कोई शहर चुनें।">
-          Real streets, landmarks and metros, in your browser. Pick a city.
-        </p>
-      </div>
-      <!-- map -->
+      <section class="title">
+        <h1 data-hi="भारत के शहर, 3D में">Indian cities in&nbsp;3D</h1>
+        <p data-hi="असली सड़कें, इमारतें और मेट्रो, आपके ब्राउज़र में।">Real streets, landmarks and metros, in your browser.</p>
+      </section>
       <!-- cities -->
     </main>
+    <nav class="rail" aria-label="Cities">
+      <!-- rail -->
+    </nav>
     <footer>
-      <a href="https://www.openstreetmap.org/copyright" data-hi="नक्शे का डेटा © OpenStreetMap">Map data © OpenStreetMap</a>
-      <span data-hi="भारत की रूपरेखा: Natural Earth">Outline of India: Natural Earth</span>
+      <a href="https://github.com/prabhat-gp/urbn3d/blob/main/DATA-LICENCES.md" data-hi="डेटा: OpenStreetMap, NASA, Natural Earth"
+        >Data: OpenStreetMap, NASA, Natural Earth</a
+      >
     </footer>
   </body>
 </html>

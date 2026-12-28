@@ -27,18 +27,18 @@ Open http://127.0.0.1:5190.
 
 ## Pages
 
-| Address      | What it shows                             |
-| ------------ | ----------------------------------------- |
-| `/`          | The map of India: click a city to open it |
-| `/ahmedabad` | Ahmedabad                                 |
-| `/bangalore` | Bengaluru (`/bengaluru` leads here too)   |
-| `/delhi`     | Delhi                                     |
-| `/hyderabad` | Hyderabad                                 |
-| `/jaipur`    | Jaipur                                    |
-| `/kolkata`   | Kolkata                                   |
-| `/mumbai`    | Mumbai                                    |
+| Address      | What it shows                                                        |
+| ------------ | -------------------------------------------------------------------- |
+| `/`          | India in 3D, in the light of this moment: a click on a city opens it |
+| `/ahmedabad` | Ahmedabad                                                            |
+| `/bangalore` | Bengaluru (`/bengaluru` leads here too)                              |
+| `/delhi`     | Delhi                                                                |
+| `/hyderabad` | Hyderabad                                                            |
+| `/jaipur`    | Jaipur                                                               |
+| `/kolkata`   | Kolkata                                                              |
+| `/mumbai`    | Mumbai                                                               |
 
-Every folder in `cities/` gets its page, its place in the list and, in India, its pin on the map by itself. Older links such as `/?city=mumbai` still work.
+Every folder in `cities/` gets its page, its place in the list and, in India, its name on the map by itself. A famous building on the map is a line in [src/home/famous.js](src/home/famous.js) and one in `tools/build_miniatures.js`. `/?hour=19` shows India at another hour. Older links such as `/?city=mumbai` still work.
 
 ## Your city, made by your AI
 
@@ -107,7 +107,7 @@ The site is plain files, so any host will do. urbn3d.pages.dev is on Cloudflare 
 ## Structure
 
 ```
-index.html       the first page, with the map of India
+index.html       the first page, with India in 3D
 city.html        the page of a city
 src/
   home/          the first page, and how every city gets its own

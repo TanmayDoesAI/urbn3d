@@ -33,6 +33,7 @@ const offline = () => ({
     const files = [
       './', // not index.html: some hosts redirect that, and a redirected page can't be kept
       ...Object.keys(bundle).filter(isNeeded),
+      ...dataFiles.filter((name) => name.startsWith('india/')).map((name) => `data/${name}?v=${dataVersion}`),
     ];
     const worker = readFileSync('src/sw.js', 'utf8'),
       pages = Object.keys(bundle).filter((name) => name.endsWith('.html')),

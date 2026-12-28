@@ -1,15 +1,15 @@
-"""Small pictures of a city for the first page, and the one that is shown with a link to it, from its opening pictures
+"""The picture that is shown with a link to a city, from its opening picture
 
   python tools/build_share.py CITY…
 
-cities/CITY/pictures/{day,night}.webp -> small-day.webp and small-night.webp next to them, and public/share/CITY.jpg
+cities/CITY/pictures/day.webp -> public/share/CITY.jpg
 """
 import sys
 from pathlib import Path
 
 from PIL import Image
 
-SMALL, SHARED = (480, 300), (1200, 630)
+SHARED = (1200, 630)
 
 
 def cut(picture, size):
@@ -24,7 +24,5 @@ def cut(picture, size):
 for city in sys.argv[1:]:
     folder, shared = Path('cities') / city / 'pictures', Path('public/share')
     shared.mkdir(exist_ok=True)
-    for sky in ('day', 'night'):
-        cut(Image.open(folder / f'{sky}.webp').convert('RGB'), SMALL).save(folder / f'small-{sky}.webp', quality=74, method=6)
     cut(Image.open(folder / 'day.webp').convert('RGB'), SHARED).save(shared / f'{city}.jpg', quality=82, optimize=True, progressive=True)
     print(city)
