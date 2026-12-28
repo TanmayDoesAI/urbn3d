@@ -25,6 +25,8 @@ Places are in metres from the middle: x to the east, z to the south. With `npm r
 **The times and fares in `build.json` are examples.** Put in the published ones before you show a city to anyone: `first` and `last` train,
 `every`: minutes between trains in rush hours and outside, and `fares`: up to how many km, and the price. Where a weekend is different, add
 `"saturday"` or `"sunday"` to the line, with what changes: `{ "first": "9:00" }`, or `null` for a day without trains.
+Where the two ends of a line differ, write both: `"last": ["22:30", "23:40"]`, from the first station of its first relation and from the last one.
+`minutes` is how long a train takes from one end to the other, where that is published. Without it, the speed is an estimate.
 
 Without a metro there are no lines in `build.json`, and the app opens without the trip planner.
 
@@ -102,15 +104,18 @@ What lies below the ground, such as a stepwell, goes into its `pit`: `{ y, holes
 
 Some keys of `build.json` help the scripts. All are optional, and `cities/mumbai/build.json` uses most of them:
 
-| Key         | Meaning                                                                                                                |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `huts`      | Outlines of areas so dense that the map has only some of their houses. They are filled with small ones                 |
-| `offices`   | A district of offices to draw with real outlines: its area, heights and names. `build_offices.py` makes `offices.json` |
-| `models`    | `[lat, lon, radius]`: no plain houses here                                                                             |
-| `towers`    | Towers the map lacks: `[lat, lon, width, depth, angle, height]`                                                        |
-| `hills`     | `true` for a city that is not flat. The heights are downloaded, and main roads are cut through                         |
-| `terraces`  | Level ground on a hill, for a palace: `[x, z, width, depth, angle, height]`                                            |
-| `notTowers` | Names of buildings with a wrong height                                                                                 |
+| Key            | Meaning                                                                                                                    |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `huts`         | Outlines of areas so dense that the map has only some of their houses. They are filled with small ones                     |
+| `offices`      | A district of offices to draw with real outlines: its area, heights and names. `build_offices.py` makes `offices.json`     |
+| `models`       | `[lat, lon, radius]`: no plain houses here                                                                                 |
+| `towers`       | Towers the map lacks: `[lat, lon, width, depth, angle, height]`                                                            |
+| `hills`        | `true` for a city that is not flat, `"slopes"` for one built on slopes. The heights are downloaded, main roads cut through |
+| `terraces`     | Level ground on a hill, for a palace: `[x, z, width, depth, angle, height]`                                                |
+| `notTowers`    | Names of buildings with a wrong height                                                                                     |
+| `wrongHeights` | Names of houses whose height is wrong in the map, so that it is estimated like that of the others                          |
+| `rename`       | Better names of stations: `{ "Anandnagar": "Anand Nagar" }`                                                                |
+| `local`        | Their names in the language of the city, where the map has none, and `hindi` for those in Hindi                            |
 
 ## Vehicles
 

@@ -195,7 +195,7 @@ export async function makeScene(canvas, cities) {
       .filter(({ id }) => FAMOUS[id] && models.head[id])
       .map(({ id, lat, lon }, i) => {
         const shape = modelShape(models, id),
-          [x, z] = toPlace(lat, lon),
+          [x, z] = toPlace(lat, lon).map((value, k) => value + (FAMOUS[id].aside?.[k] ?? 0)),
           tile = [(i % TILES[0]) / TILES[0], Math.floor(i / TILES[0]) / TILES[1]],
           own = {
             uGrown: { value: 0 },

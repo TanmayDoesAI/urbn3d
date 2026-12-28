@@ -103,6 +103,8 @@ export function makeBuilder(plain = PLAIN) {
 
   /** Where the following pieces belong, how they are turned, and how high their floor is: on a hill */
   const moveTo = (x, z, angle = 0, up = 0) => (middle = { x, z, up, cosine: Math.cos(angle), sine: Math.sin(angle) });
+  /** From here on, the kind of wall where no other is asked for */
+  const wear = (wall) => (plain = wall);
   const placed = ([x, y, z]) => [
     middle.x + x * middle.cosine - z * middle.sine,
     middle.up + y,
@@ -259,7 +261,7 @@ export function makeBuilder(plain = PLAIN) {
     geometry.computeBoundingSphere();
     return geometry;
   };
-  return { moveTo, quad, tier, box, walls, round, vault, finish };
+  return { moveTo, wear, quad, tier, box, walls, round, vault, finish };
 }
 
 /** An outline made smaller or larger around a point */

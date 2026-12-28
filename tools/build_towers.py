@@ -14,14 +14,16 @@ import numpy as np
 import pyarrow.parquet as pq
 import shapely
 
-from city import read_city
+from city import believable, read_city
 from common import read_json, write_json
 
 city, work = read_city(sys.argv[1]), Path(sys.argv[2])
 build = read_json(city.folder / 'build.json')
 least, wrong = build['towersFrom'], build.get('notTowers', [])
 table = pq.read_table(work / 'ov/building.parquet', columns=['names', 'height', 'num_floors', 'geometry'])
-known = np.array([height or (floors or 0) * 3.6 for height, floors in zip(table['height'].to_pylist(), table['num_floors'].to_pylist())])
+floors = table['num_floors'].to_pylist()
+heights = believable(table['height'].to_pylist(), floors, table['names'].to_pylist(), build.get('wrongHeights', []))
+known = np.array([(count or 0) * 3.6 if np.isnan(height) else height for height, count in zip(heights, floors)])
 rows = []
 for i in np.argsort(-known, kind='stable'):
     if known[i] < least:

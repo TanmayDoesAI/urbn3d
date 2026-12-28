@@ -304,11 +304,14 @@ class Metro:
         return [part for part in parts if part[1] - part[0] > 300]
 
     def add_trains(self, key, line, numbers, marks):
+        runs = [seconds_between(abs(b - a)) for a, b in zip(marks, marks[1:], strict=False)]
+        # as long as the published trip from end to end takes, where that is known
+        slower = (line['minutes'] * 60 - STOP * (len(runs) - 1)) / sum(runs) if 'minutes' in line else 1
         for direction in (1, -1):
             order = list(range(len(numbers)))[::direction]
             arrivals, departures, time = [-45], [0], 0
             for a, b in zip(order, order[1:], strict=False):
-                time += seconds_between(abs(marks[b] - marks[a]))
+                time += runs[min(a, b)] * slower
                 arrivals.append(round(time))
                 time += STOP
                 departures.append(round(time))
@@ -320,11 +323,12 @@ class Metro:
             for kind in self.day_kinds:
                 # Saturday, Sunday and holidays may have hours of their own, or no trains: None
                 hours = line.get('sunday' if kind == 'holiday' else kind, {})
-                self.starts[kind].append([] if hours is None else self.starts_of(line | hours, kind))
+                self.starts[kind].append([] if hours is None else self.starts_of(line | hours, kind, direction))
 
     @staticmethod
-    def starts_of(line, kind):
-        first, last = seconds_of(line['first']), seconds_of(line['last'])
+    def starts_of(line, kind, direction):
+        # one time for both ends, or [from the first station, from the last one]
+        first, last = (seconds_of(line[key] if isinstance(line[key], str) else line[key][direction < 0]) for key in ('first', 'last'))
         peak, calm = (round(minutes * 60) for minutes in line['every'])
         starts, time = [], first
         # hours in the middle of the day without trains
@@ -505,9 +509,9 @@ def main():
                 i = min(range(len(points)), key=lambda n: distance(points[n], (station['x'], station['z'])))
                 axes.append(points[max(0, i - 4) : i + 5])
     ids, (steps, fares), exits = metro.ids(), metro.fares(), metro.exits()
-    alias, hindi = metro.build.get('alias', {}), metro.build.get('hindi', {})
+    alias, hindi, local = (metro.build.get(key, {}) for key in ('alias', 'hindi', 'local'))
     stations = [
-        [id, s['name'], s['name'], s['local'] or s['hindi'], round(s['x']), round(s['z']), s['below'], alias.get(s['name'], ''), hindi.get(s['name']) or s['hindi'] or s['local']]
+        [id, s['name'], s['name'], local.get(s['name']) or s['local'] or s['hindi'], round(s['x']), round(s['z']), s['below'], alias.get(s['name'], ''), hindi.get(s['name']) or s['hindi'] or s['local']]
         for id, s in zip(ids, metro.stations, strict=True)
     ]
     net = dict(

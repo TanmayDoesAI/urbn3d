@@ -15,7 +15,16 @@ export function makeHills({ data, uniforms, makeMaterial, addMesh }) {
   if (!hills) return;
   const { west, north, step, nx, nz, heights } = hills,
     at = (i, j) => heights[Math.min(nz - 1, Math.max(0, j)) * nx + Math.min(nx - 1, Math.max(0, i))],
-    map = new THREE.DataTexture(heights.slice(), nx, nz, THREE.RedFormat);
+    isHigh = heights instanceof Uint16Array, // a byte of a picture ends at 255
+    map = isHigh
+      ? new THREE.DataTexture(
+          Uint16Array.from(heights, (metres) => THREE.DataUtils.toHalfFloat(metres / 255)),
+          nx,
+          nz,
+          THREE.RedFormat,
+          THREE.HalfFloatType,
+        )
+      : new THREE.DataTexture(heights.slice(), nx, nz, THREE.RedFormat);
   map.minFilter = map.magFilter = THREE.LinearFilter;
   map.unpackAlignment = 1;
   map.needsUpdate = true;

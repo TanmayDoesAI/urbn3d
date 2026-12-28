@@ -1,0 +1,18 @@
+{
+  "name": {
+    "en": "Pune",
+    "hi": "पुणे"
+  },
+  "lat": 18.5214,
+  "lon": 73.8545,
+  "metresPerLon": 105589,
+  "metresPerLat": 110686,
+  "country": "IN",
+  "timeZone": "Asia/Kolkata",
+  "drivesOnRight": false,
+  "squares": [-20, -16, 28, 36],
+  "pictures": {
+    "soil": [-25500, -17500, 39000],
+    "land": [-51000, -43000, 90000]
+  }
+}

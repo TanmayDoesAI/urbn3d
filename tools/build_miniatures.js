@@ -15,6 +15,7 @@ import { OLD_CITY as HYDERABAD } from '../cities/hyderabad/landmarks/old-city.js
 import { OLD_CITY as JAIPUR } from '../cities/jaipur/landmarks/old-city.js';
 import { RIVER as HOOGHLY } from '../cities/kolkata/landmarks/bridges.js';
 import { FORT } from '../cities/mumbai/landmarks/fort.js';
+import { WADA } from '../cities/pune/landmarks/wada.js';
 
 const all = (list) => list.filter(({ make }) => make),
   // reach: metres from the middle that belong to it. fine: metres, smaller triangles are left out
@@ -31,6 +32,8 @@ const all = (list) => list.filter(({ make }) => make),
       at: { x: -1758.55, z: -1383.3, angle: Math.atan2(168.6, 642.1) },
     },
     ahmedabad: { from: AHMEDABAD, index: 0, reach: 75, fine: 0.3 },
+    // the Delhi Gate, which looks to the north, between its two bastions
+    pune: { from: [WADA], index: 0, reach: 17, fine: 0.2, at: { x: 85.2, z: 146, angle: Math.PI } },
     bangalore: { make: makeVidhanaSoudha, angle: VIDHANA_SOUDHA.angle, reach: 140, fine: 0.4 },
   };
 
