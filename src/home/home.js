@@ -1,4 +1,5 @@
 /* The first page: India in 3D. It flies from city to city, and a click opens one. Without WebGL there is a picture, and the links still work */
+import { areVisitsCounted, countVisits } from '../ui/visits.js';
 import { FAMOUS } from './famous.js';
 import { lightAt } from './light.js';
 
@@ -53,6 +54,8 @@ const showClock = () => {
   const time = new Date(now()).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' });
   $('#clock').textContent = `${document.documentElement.lang == 'hi' ? 'भारत' : 'India'} ${time}`;
 };
+$('#counted').hidden = !areVisitsCounted;
+setTimeout(countVisits, 1500); // after the first rush, and before most people have chosen a city
 showClock();
 button.addEventListener('click', showClock);
 

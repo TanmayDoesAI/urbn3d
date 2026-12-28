@@ -133,7 +133,7 @@ tests/
 ## Good to know
 
 - Bangalore follows the published timetable. For the other cities there is none in open data, so their times and fares are made from press reports and are approximate. The app says so. In a city that was just built, the times of the trains are only examples.
-- Visits are not counted, unless you build with `VITE_CLARITY` set to a Microsoft Clarity project. The location of a person stays on the device.
+- Microsoft Clarity counts visits on urbn3d.pages.dev only, and all words on the page are masked. Your own copy counts nothing, unless you build it with `VITE_CLARITY` set to your Clarity project. The location of a person stays on the device.
 - Heights of most houses are estimated from space, so a single house can be wrong.
 
 ## Contributing
