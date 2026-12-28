@@ -29,7 +29,7 @@
       "colour": "#2c9a4b",
       "relations": [[10692235, 10692234]],
       "first": "6:00",
-      "last": "23:00",
+      "last": "23:35",
       "every": [7, 10],
       "platforms": "34"
     }

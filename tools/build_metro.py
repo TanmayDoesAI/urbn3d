@@ -327,7 +327,11 @@ class Metro:
         first, last = seconds_of(line['first']), seconds_of(line['last'])
         peak, calm = (round(minutes * 60) for minutes in line['every'])
         starts, time = [], first
+        # hours in the middle of the day without trains
+        stop, again = (seconds_of(clock) for clock in line.get('pause', ('0:00', '0:00')))
         while time < last:
+            if stop < time < again:
+                time = again
             starts.append(time)
             hour = time / 3600
             is_peak = kind in ('weekday', 'monday') and (8 <= hour < 11.5 or 17 <= hour < 21)
@@ -337,18 +341,20 @@ class Metro:
     # what a trip costs
 
     def fares(self):
-        """From the shortest way, in kilometres for each company, and its price list."""
-        lists = self.build['fares']
+        """From the shortest way, in kilometres or stations for each company, and its price list."""
+        lists, by_stations = self.build['fares'], self.build.get('faresBy') == 'stations'
         following = collections.defaultdict(list)
         for key, line in self.lines.items():
             points = [(self.stations[i]['x'], self.stations[i]['z']) for i in line['st']]
             for a, b, p, q in zip(line['st'], line['st'][1:], points, points[1:], strict=False):
                 company = self.build['lines'][key].get('fare', 'all')
-                following[a].append((b, distance(p, q) / 1000 * 1.05, company))
-                following[b].append((a, distance(p, q) / 1000 * 1.05, company))
+                km = distance(p, q) / 1000 * 1.05
+                share = 1 if by_stations else km
+                following[a].append((b, km, share, company))
+                following[b].append((a, km, share, company))
 
-        def price(company, km):
-            return next((rupees for up_to, rupees in lists[company] if km <= up_to), lists[company][-1][1])
+        def price(company, share):
+            return next((rupees for up_to, rupees in lists[company] if share <= up_to), lists[company][-1][1])
 
         steps, text = [0], []
         for start in range(len(self.stations)):
@@ -359,11 +365,11 @@ class Metro:
                 if km > known[a]:
                     continue
                 cost[a] = sum(price(company, share) for company, share in parts)
-                for b, more, company in following[a]:
+                for b, more, share, company in following[a]:
                     if km + more < known.get(b, 1e9):
                         known[b] = km + more
                         whole = dict(parts)
-                        whole[company] = whole.get(company, 0) + more
+                        whole[company] = whole.get(company, 0) + share
                         heapq.heappush(open_, (km + more, b, tuple(sorted(whole.items()))))
             for end in range(len(self.stations)):
                 rupees = cost.get(end, 0)

@@ -28,6 +28,9 @@ Places are in metres from the middle: x to the east, z to the south. With `npm r
 
 Without a metro there are no lines in `build.json`, and the app opens without the trip planner.
 
+A line that rests in the middle of the day has a `pause`: `["10:18", "16:06"]`. Where the price depends on the number of stations and not on
+the distance, add `"faresBy": "stations"` and write stations instead of km in `fares`.
+
 ## Its country
 
 These keys of `city.json` are filled in by the command. Without them it is India.

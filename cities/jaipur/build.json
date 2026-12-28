@@ -22,13 +22,13 @@
   },
   "fares": {
     "all": [
-      [2.4, 10],
-      [4.9, 15],
-      [6, 20],
-      [8.4, 25],
+      [2, 10],
+      [5, 15],
+      [8, 25],
       [99, 30]
     ]
   },
+  "faresBy": "stations",
   "places": [
     ["Hawa Mahal", "Sight", 26.92393, 75.82687, "Palace of Winds"],
     ["City Palace", "Sight", 26.92624, 75.82381, "Chandra Mahal"],
