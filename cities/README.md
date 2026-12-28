@@ -57,6 +57,7 @@ Look at `hyderabad/` and `mumbai/` for complete ones.
 | `lamps`              | Strings of lights along a shore or an avenue: `{ every, colour, points }`                                     |
 | `languages`, `words` | Languages of the app. `src/i18n/city-words.js` puts the name of the city into the texts                       |
 | `places`             | Names of places in other languages, where the map has none: `{ hi: { 'Prinsep Ghat': … } }`                   |
+| `stations`           | Names of stations in a language, where the map has another one: `{ mr: { ANDH: … } }`                         |
 | `opening`            | Pictures for the first two seconds: day, dusk and night                                                       |
 | `hasAirport`         | There is an `airport.json`: runways, terminals and planes                                                     |
 

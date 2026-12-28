@@ -26,7 +26,7 @@ The checks on GitHub start after a maintainer has approved them, so they may wai
 
 - A landmark that is missing, or one that looks wrong
 - A wrong name, train time or fare, with a link to where the right one is from
-- Hindi or Kannada that no one would say
+- Hindi, Kannada or Marathi that no one would say
 - Anything labelled [good first issue](https://github.com/prabhat-gp/urbn3d/labels/good%20first%20issue)
 
 For something large, open an issue first, so nobody does the work twice.

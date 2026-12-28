@@ -120,7 +120,7 @@ src/
   metro/         the metro as a layer on top: trains, stations, tunnels, trip planning
   plain/         what a new city starts with
   ui/            the panel, one file for each part of it
-  i18n/          the texts in Hindi and Kannada; English is the key
+  i18n/          the texts in Hindi, Kannada and Marathi; English is the key
   styles/
 cities/NAME/     what only this city has: colours, landmarks, vehicles, the tour
 public/data/NAME/  the data the scripts make

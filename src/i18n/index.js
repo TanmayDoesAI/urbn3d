@@ -2,7 +2,7 @@ import { CITY } from '../core/city.js';
 import { CURRENCY, IS_SOUTH_ASIA } from '../core/country.js';
 
 // The English text is the key. Kannada, Telugu, Marathi and Hindi have a file here where there is one; a city may change single texts
-const FILES = { kn: () => import('./kn.js'), hi: () => import('./hi.js') };
+const FILES = { kn: () => import('./kn.js'), hi: () => import('./hi.js'), mr: () => import('./mr.js') };
 let dictionary = null;
 export let lang = 'en';
 export const LANGS = CITY.languages;
@@ -62,7 +62,9 @@ export async function setLang(code) {
   const id = ++lastRequest,
     file = FILES[code] && (await FILES[code]()).default,
     // the names of stations and places in these files are those of Bangalore
-    loaded = file && (CITY.id == 'bangalore' ? file : { ...file, stations: {}, future: {}, places: ownPlaces(code) });
+    loaded =
+      file &&
+      (CITY.id == 'bangalore' ? file : { ...file, stations: CITY.stations?.[code] ?? {}, future: {}, places: ownPlaces(code) });
   if (id != lastRequest) return false;
   dictionary = loaded ?? null;
   lang = code;
