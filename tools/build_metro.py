@@ -184,6 +184,9 @@ class Metro:
                 return i
         tags = self.tags_near(name, place)
         own = self.build['language']
+        # before the city's own language is read, which may be Hindi
+        if hindi := self.build.get('hindi', {}).get(self.build.get('join', {}).get(shown, shown)):
+            tags = tags | {'name:hi': hindi}
         self.stations.append(
             dict(
                 key=key,

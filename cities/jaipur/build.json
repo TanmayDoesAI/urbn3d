@@ -60,6 +60,10 @@
     ["University of Rajasthan", "College", 26.88674, 75.81937, "RU"],
     ["MNIT", "College", 26.8644, 75.8112, "Malaviya National Institute of Technology"]
   ],
+  "hindi": {
+    "New Aatish Market": "न्यू आतिश मार्केट",
+    "Sindhi Camp": "सिंधी कैंप"
+  },
   "alias": {
     "Railway Station": "Jaipur Junction",
     "Sindhi Camp": "Bus Stand",
@@ -106,9 +110,9 @@
     ["City Palace", "", "सिटी पैलेस", 26.92624, 75.82381, 2, "sight"],
     ["Jal Mahal", "", "जल महल", 26.95343, 75.84615, 2, "sight"],
     ["Albert Hall", "", "अल्बर्ट हॉल", 26.9116, 75.8193, 2, "sight"],
-    ["Birla Mandir", "", "बिरला मंदिर", 26.8922, 75.8155, 3, "sight"],
+    ["Birla Mandir", "", "बिड़ला मंदिर", 26.8922, 75.8155, 3, "sight"],
     ["Patrika Gate", "", "पत्रिका गेट", 26.84171, 75.80135, 3, "sight"],
-    ["Galtaji", "", "गलताजी", 26.91706, 75.85822, 3, "sight"],
+    ["Galtaji", "", "गलता जी", 26.91706, 75.85822, 3, "sight"],
     ["Jaipur Airport", "", "जयपुर एयरपोर्ट", 26.8285, 75.806, 1, "field"],
     ["Central Park", "", "सेंट्रल पार्क", 26.90421, 75.81032, 3, "green"],
     ["Aravalli Hills", "", "अरावली की पहाड़ियाँ", 26.955, 75.829, 2, "green"]
