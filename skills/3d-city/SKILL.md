@@ -40,16 +40,16 @@ npm run city -- "Copenhagen" --km 4
 - Run it in the background and tell the person which step it is at. It prints each one.
 - If it stops, run **the same command again**: what is downloaded stays. The map servers are free and shared, so wait a minute between attempts and never run two at once.
 - "OpenStreetMap has no city called …", or a wrong city of the same name: add `--at LATITUDE,LONGITUDE`. Check the coordinates it prints against the place that was meant.
-- The folder is called after the name: `cities/copenhagen`, opened with `?city=copenhagen`.
+- The folder is called after the name: `cities/copenhagen`, opened with `/copenhagen`.
 - It starts with green and grey colours, or dry ones in South Asia. For a dry city elsewhere, `--like hyderabad` is a better start; for a hot and wet one, `--like mumbai`.
 
 Then start the site in the background and **give the link at once**:
 
 ```bash
-npm run dev     # http://127.0.0.1:5190/?city=copenhagen
+npm run dev     # http://127.0.0.1:5190/copenhagen
 ```
 
-A wrong `?city=` silently opens Bangalore, so look that the right city is shown.
+A wrong name opens the first page with the map of India, so look that the right city is shown.
 
 ## 3. Make it look like that city
 
@@ -78,7 +78,7 @@ Then say in a few lines: the link, what is exact (streets, outlines of houses, w
 
 - **A better or another landmark:** step 4 again.
 - **A game or another feature:** `src/engine/camera/free.js` walks, flies and drives, `src/engine/city/traffic.js` has the vehicles and `src/ui/` the panels. Put it in files of its own.
-- **Put it online:** only when asked. `VITE_CITY=copenhagen npm run build` makes `dist/`, plain files for any static host. Ask where it should go, and use their account.
+- **Put it online:** only when asked. `VITE_CITY=copenhagen npm run build` makes `dist/`, a site that opens with that city (without `VITE_CITY`, with the map of India): plain files for any static host. Ask where it should go, and use their account.
 
 ## Rules
 

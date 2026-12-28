@@ -4,7 +4,7 @@
   python3 tools/make_city.py Copenhagen --km 6
   python3 tools/make_city.py Pune --km 8 --like mumbai --at 18.5204,73.8567
 
-Then: npm run dev, and open ?city=pune. The first time takes 5 to 30 minutes, much of it for downloads into work/pune (0.2 to 1 GB).
+Then: npm run dev, and open http://127.0.0.1:5190/pune. The first time takes 5 to 30 minutes, much of it for downloads into work/pune (0.2 to 1 GB).
 Run it again after changing cities/pune/build.json: what is downloaded stays.
 """
 
@@ -93,7 +93,7 @@ def main():
         run('build_airport', id, work / 'ov/infrastructure.parquet', work / 'ov/building.parquet')
         shutil.copyfile(ROOT / 'public/data/bangalore/train.bin', data / 'train.bin')
         new_city.write_code(id, wishes.like, has_airport(data))
-    print(f'\nReady. Start the site with "npm run dev" and open http://127.0.0.1:5190/?city={id}')
+    print(f'\nReady. Start the site with "npm run dev" and open http://127.0.0.1:5190/{id}')
 
 
 def has_airport(data):

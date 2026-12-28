@@ -84,7 +84,7 @@ export const SIGHTS = [
     'Jal Mahal',
     'जल महल',
     'The palace in the water of the Man Sagar',
-    'मान सागर के पानी में बना महल',
+    'मानसागर के पानी में बना महल',
     2695,
     -4201,
     190,

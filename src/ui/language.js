@@ -8,7 +8,7 @@ import { drawRide } from './ride.js';
 import { tick } from './live.js';
 import { drawFlatMap, drawFlatRoute } from './flat-map.js';
 
-/** Fills in the texts of index.html */
+/** Fills in the texts of city.html */
 export const applyLanguage = () => {
   const all = (name) => document.querySelectorAll(`[data-${name}]`);
   for (const element of all('text')) element.textContent = t(element.dataset.text);

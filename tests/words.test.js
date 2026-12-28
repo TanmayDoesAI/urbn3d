@@ -47,7 +47,7 @@ const collectFrom = (file) => {
 readdirSync(new URL('src', root), { recursive: true })
   .filter((file) => file.endsWith('.js') && !file.startsWith('i18n'))
   .forEach(collectFrom);
-const html = readFileSync(new URL('index.html', root), 'utf8');
+const html = readFileSync(new URL('city.html', root), 'utf8');
 for (const [, text] of html.matchAll(/data-(?:text|label|hint|placeholder)="([^"]+)"/g)) texts.add(text);
 
 // what the folder of the city says
@@ -60,7 +60,7 @@ const futureNames = net.fut.flatMap(({ a, b, st }) => [a, b, ...st.map(([name]) 
   isStation = (name) => net.st.some(([, known]) => known.toLowerCase() == name.toLowerCase());
 
 test('the texts can be read from the code', () => {
-  // language.js translates index.html and the names on the map
+  // language.js translates city.html and the names on the map
   assert.deepEqual(
     unknown.filter(
       (place) => !place.startsWith('ui/language.js') && !place.endsWith('of the city') && !place.startsWith('ui/format.js'),

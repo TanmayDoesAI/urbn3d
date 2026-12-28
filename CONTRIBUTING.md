@@ -15,7 +15,7 @@ You need [Node.js](https://nodejs.org) 22 or newer.
    npm run dev
    ```
 
-2. Open http://127.0.0.1:5190, or another city with `?city=mumbai`.
+2. Open http://127.0.0.1:5190, and click a city, or go there directly: http://127.0.0.1:5190/mumbai.
 3. Make a branch from `qa` and change what you like.
 4. Run `npm run check`: formatting, lint, tests and build. `CITY=mumbai npm test` tests another city.
 5. Open a pull request **to `qa`**, not to `main`. `main` only gets what was looked at there.
@@ -26,7 +26,7 @@ The checks on GitHub start after a maintainer has approved them, so they may wai
 
 - A landmark that is missing, or one that looks wrong
 - A wrong name, train time or fare, with a link to where the right one is from
-- Hindi or Kannada that no one would say
+- Hindi, Kannada or Marathi that no one would say
 - Anything labelled [good first issue](https://github.com/prabhat-gp/urbn3d/labels/good%20first%20issue)
 
 For something large, open an issue first, so nobody does the work twice.

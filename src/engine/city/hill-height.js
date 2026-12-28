@@ -6,7 +6,10 @@ export const readHills = (bytes) => {
   hills = null;
   if (!bytes) return null;
   const [west, north, step, nx, nz] = new Int32Array(bytes.buffer, bytes.byteOffset, 5);
-  return (hills = { west, north, step, nx, nz, heights: bytes.subarray(20) });
+  // one byte for each point, or two where a hill is higher than 255 metres
+  const isHigh = bytes.length - 20 > nx * nz,
+    heights = isHigh ? new Uint16Array(bytes.slice(20).buffer) : bytes.subarray(20);
+  return (hills = { west, north, step, nx, nz, heights });
 };
 /** Metres above the streets */
 export const hillAt = (x, z) => {

@@ -30,7 +30,7 @@ const { iim, sankul, secretariat, robotics, aquatic, astronomy, mahatma, hospita
 const OUTLINED = [...iim.dorms, iim.faculty, iim.classes, iim.library, iim.office, ...sankul, ...secretariat, robotics, aquatic, astronomy, mahatma, hospital]; // prettier-ignore
 
 const set = landmarkSet([...RIVER, ...OLD_CITY, ...NEW_CITY, ...CAPITAL, ...highTowers(others, {}, 0.7)]);
-export const { buildings, boxes, trees, people } = set;
+export const { buildings, boxes, trees, people, pits } = set;
 export const rooms = [
   ...set.rooms,
   ...OUTLINED.map(roomFor),

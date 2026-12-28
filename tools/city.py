@@ -53,9 +53,19 @@ class Hills:
         if not self.bytes:
             return np.zeros(x.shape, bool)
         west, north, step, nx, nz = np.frombuffer(self.bytes[:20], '<i4')
-        high = np.frombuffer(self.bytes[20:], np.uint8).reshape(nz, nx)
+        high = np.frombuffer(self.bytes[20:], np.uint8 if len(self.bytes) - 20 == nx * nz else '<u2').reshape(nz, nx)
         return high[np.clip(((z - north) / step).round().astype(int), 0, nz - 1), np.clip(((x - west) / step).round().astype(int), 0, nx - 1)] > metres
 
 
 def read_city(id):
     return City(id)
+
+
+def believable(heights, floors, names=None, wrong=()):
+    """The heights of the map in metres, NaN for those that cannot be: a high house with more than 6 metres to each floor, which are often feet,
+    and houses whose name is in "wrongHeights" of build.json"""
+    heights, floors = (np.array([value or np.nan for value in column], float) for column in (heights, floors))
+    is_wrong = (heights > 30) & (heights > 6 * floors)
+    if wrong:
+        is_wrong |= np.array([(name or {}).get('primary') in wrong for name in names])
+    return np.where(is_wrong, np.nan, heights)

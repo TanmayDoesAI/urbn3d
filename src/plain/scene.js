@@ -46,10 +46,10 @@ const plainVehicles = (boards) => ({
 
 /** What the 3D view needs of a city that tools/make_city.py has just made. landmarks: your own, as in cities/hyderabad/landmarks */
 export const plainScene = ({ towers = [], landmarks = [], boards = ['CITY CENTRE'], vehicles, ...own }) => {
-  const { buildings, trees, people, ...places } = landmarkSet([...landmarks, ...highTowers(towers)]);
+  const { buildings, pits, trees, people, ...places } = landmarkSet([...landmarks, ...highTowers(towers)]);
   return {
     vehicles: vehicles ?? plainVehicles(boards),
-    landmarks: { buildings, trees, people },
+    landmarks: { buildings, pits, trees, people },
     places: makePlaces(places),
     ...own,
   };

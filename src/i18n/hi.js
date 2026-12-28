@@ -23,6 +23,7 @@ export default {
     'W A S D to walk, drag to look, Shift to run': 'चलने के लिए W A S D, देखने के लिए खींचें, दौड़ने के लिए Shift',
     Landmarks: 'प्रसिद्ध जगहें',
     'Show the metro': 'मेट्रो दिखाएँ',
+    'Map of India': 'भारत का नक्शा',
     Cities: 'शहर',
     'Take the tour': 'सैर शुरू करें',
     'Back to the map': 'नक्शे पर वापस',

@@ -167,9 +167,9 @@ export const SIGHTS = [
     'Five floors of carved stone down to the water, 1498',
     'पानी तक उतरती पाँच मंज़िलों की नक्काशी, 1498',
     892,
-    -15982,
-    105,
-    0.6,
+    -15986,
+    72,
+    0.95,
     0.35,
   ),
   sight(

@@ -3,9 +3,14 @@ const PREFIX = 'metro3d-',
   APP = `${PREFIX}app-__VERSION__`,
   CITY = `${PREFIX}city-__DATA__`,
   FILES = ['__FILES__'],
+  CITIES = ['__CITIES__'],
   SLOW_NETWORK = 2500; // milliseconds
 
-const keepApp = async () => (await caches.open(APP)).addAll(FILES);
+const keepApp = async () => {
+  const app = await caches.open(APP);
+  await app.addAll(FILES);
+  await Promise.all(CITIES.map((city) => app.add(`./${city}`).catch(() => {}))); // a simple host has mumbai.html, and no /mumbai
+};
 // all but the version before this one: a page that is still open may need its files
 const dropOldVersions = async () => {
   const old = (await caches.keys()).filter((name) => name.startsWith(PREFIX) && name != APP && name != CITY),
@@ -14,14 +19,17 @@ const dropOldVersions = async () => {
   await self.clients.claim();
 };
 
-const isApp = ({ pathname }) => {
-  const home = new URL(self.registration.scope).pathname;
-  return pathname == home || pathname == `${home}index.html`;
+/** The address under which a page is kept: './' for the map, './mumbai' for a city, or nothing for any other page */
+const keptAs = ({ pathname }) => {
+  const home = new URL(self.registration.scope).pathname,
+    name = pathname.slice(home.length).replace(/(^index)?(\.html)?$/, '');
+  return !name || CITIES.includes(name) ? `./${name}` : null;
 };
 /** The newest page, or the one kept here when the network is gone or slow. A wrong address gets the answer of the server */
 const pageFor = async (request) => {
-  if (!isApp(new URL(request.url))) return fetch(request);
-  const kept = await (await caches.open(APP)).match('./'),
+  const address = keptAs(new URL(request.url));
+  if (!address) return fetch(request);
+  const kept = await (await caches.open(APP)).match(address),
     network = fetch(request);
   if (!kept) return network;
   const newest = network.then(

@@ -200,21 +200,27 @@ const aloneHtml = ({ alone, isEgress, direct }) => {
 const closedNote = (direct, firstTrip, daysLater) => {
   const { day, t: time } = cityTime(),
     isRunning = planner.running(day, time).length > 0,
-    isEarly = time > MORNING && time < NOON;
-  const title = isRunning
-    ? isEarly
-      ? t('No trains from here yet')
-      : t('The last train has gone')
-    : state.when
-      ? t('The metro is closed then')
-      : t('The metro is closed now');
+    from = firstTrip.legs[0].from.i,
+    to = firstTrip.legs.at(-1).to.i,
+    // a line that rests in the middle of the day: some trains have gone, and more come today
+    isResting = !daysLater && time > MORNING && planner.metroTrips(from, to, day, MORNING, 1)[0]?.dep < time,
+    isEarly = !isResting && time > MORNING && time < NOON;
+  const title = isResting
+    ? t('No trains run between these at that time.')
+    : isRunning
+      ? isEarly
+        ? t('No trains from here yet')
+        : t('The last train has gone')
+      : state.when
+        ? t('The metro is closed then')
+        : t('The metro is closed now');
   const dayText = daysLater == 1 ? t('tomorrow') : dayName(day + daysLater),
     first = {
       place: esc(stationName(firstTrip.legs[0].from)),
       time: clock(firstTrip.dep) + (daysLater ? ' ' + dayText : ''),
     };
   const text = t(
-    isRunning && !isEarly ? 'The next one leaves {place} at {time}.' : 'The first one leaves {place} at {time}.',
+    (isRunning && !isEarly) || isResting ? 'The next one leaves {place} at {time}.' : 'The first one leaves {place} at {time}.',
     first,
   );
   const auto = autoRow(direct, state.when ? t('Auto at that time') : t('Auto now'));

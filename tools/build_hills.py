@@ -4,7 +4,8 @@
 
 The streets of the 3D view are flat. What rises above the plain is put on top of them: the heights come from the open terrain tiles on AWS
 (SRTM and others), the plain is the lowest ground within some kilometres, and along the main roads the hills are cut through.
-hills.bin: west, north, metres of a step, how many to the east and to the south (Int32), then the metres above the plain, one byte each.
+hills.bin: west, north, metres of a step, how many to the east and to the south (Int32), then the metres above the plain, one byte each,
+or two (Uint16) where a hill is higher than 255 metres.
 Run build_city.py again afterwards: it leaves out what would stand inside a hill.
 """
 
@@ -35,6 +36,10 @@ TOWN = 48  # metres: a slope that a town has been built on stays flat up to here
 CUT = 150  # metres: how wide a road cuts through
 LAKE = 30000  # square metres: from this size on it has a flat shore
 SHORE = 130  # metres
+# for a city that is built on slopes itself ("hills": "slopes")
+FULL = 8  # houses in a square: from here on it is a town, and not some farms
+NEAR = 480  # metres in which the houses say where the streets are
+FROM, TO = 14, 44  # metres above the streets: from here on it is a hill, and from there on as high as it is
 
 
 def tile_x(lon):
@@ -87,6 +92,35 @@ def lowest_around(ground, reach):
     return ground
 
 
+def smooth(sheet, metres):
+    reach = round(3 * metres / STEP)
+    bell = np.exp(-((np.arange(-reach, reach + 1) * STEP / metres) ** 2) / 2)
+    for axis in (0, 1):
+        padded = np.pad(sheet, [(reach, reach) if a == axis else (0, 0) for a in (0, 1)], mode='edge')
+        sheet = np.apply_along_axis(np.convolve, axis, padded, bell / bell.sum(), 'valid')
+    return sheet
+
+
+def above_streets(city, work, ground, west, north):
+    """Metres above the streets of the nearest houses, and above the lowest ground around where there are none"""
+    box = pq.read_table(work / 'ov/building.parquet', columns=['bbox'])['bbox'].combine_chunks()
+    lat, lon = ((box.field(f'{v}min').to_numpy() + box.field(f'{v}max').to_numpy()) / 2 for v in 'yx')
+    x, z = city.to_metres(lat, lon)
+    i, j = np.round((z - north) / STEP).astype(int), np.round((x - west) / STEP).astype(int)
+    known = (i >= 0) & (j >= 0) & (i < ground.shape[0]) & (j < ground.shape[1])
+    houses = np.zeros(ground.shape)
+    np.add.at(houses, (i[known], j[known]), 1)
+    # outside of the city, where no houses are known, it goes on as at its edge
+    out = AROUND // STEP
+    inside = (slice(out, -out),) * 2
+    town = np.clip(houses[inside] / FULL - 0.25, 0, 1)
+    near = smooth(town, NEAR)
+    streets, share = smooth(ground[inside] * town, NEAR) / np.maximum(near, 1e-6), np.clip(near / 0.2, 0, 1)
+    streets, share = (np.pad(sheet, out, mode='edge') for sheet in (streets, share))
+    rise = ground - lowest_around(ground, round(PLAIN / STEP)) * (1 - share) - streets * share
+    return rise * np.clip((rise - FROM) / (TO - FROM), 0, 1)
+
+
 def aside(city, work, west, north, shape):
     """0 on a main road and on water, 1 away from them"""
     numbers = np.fromfile(city.data / 'roads.bin', '<i2')
@@ -122,14 +156,18 @@ def main():
     west, north = city.west - AROUND, city.north - AROUND
     xs, zs = np.arange(west, city.east + AROUND + 1, STEP), np.arange(north, city.south + AROUND + 1, STEP)
     ground = elevation(city, work, xs, zs)
-    rise = ground - lowest_around(ground, round(PLAIN / STEP)) - LEAST - TOWN * town(city, xs, zs)
-    hills = np.clip(rise, 0, 255) * aside(city, work, west, north, rise.shape)
+    own = json.loads((city.folder / 'build.json').read_text(encoding='utf-8'))
+    if own['hills'] == 'slopes':
+        rise = above_streets(city, work, ground, west, north)
+    else:
+        rise = ground - lowest_around(ground, round(PLAIN / STEP)) - LEAST - TOWN * town(city, xs, zs)
+    hills = np.maximum(rise, 0) * aside(city, work, west, north, rise.shape)
     # a few squares alone are a rubbish heap or a mistake
     high = Image.fromarray((np.clip(rise / 40, 0, 1) * 255).astype(np.uint8))
     hills *= np.clip((np.asarray(high.filter(ImageFilter.GaussianBlur(6)), float) / 255 - 0.03) / 0.09, 0, 1)
     # a terrace for a palace: its middle, width, depth, direction and height
     x, z = np.meshgrid(xs, zs)
-    for px, pz, wide, deep, angle, metres in json.loads((city.folder / 'build.json').read_text(encoding='utf-8')).get('terraces', []):
+    for px, pz, wide, deep, angle, metres in own.get('terraces', []):
         along, across = (x - px) * math.cos(angle) + (z - pz) * math.sin(angle), (z - pz) * math.cos(angle) - (x - px) * math.sin(angle)
         away = np.hypot(np.maximum(np.abs(along) - wide / 2, 0), np.maximum(np.abs(across) - deep / 2, 0))
         share = np.clip(1 - away / 110, 0, 1)
@@ -138,7 +176,8 @@ def main():
     edge = np.minimum.outer(np.minimum(np.arange(len(zs)), np.arange(len(zs))[::-1]), np.full(len(xs), 99))
     edge = np.minimum(edge, np.minimum(np.arange(len(xs)), np.arange(len(xs))[::-1])[None])
     hills *= np.clip(edge / 25, 0, 1)
-    hills = np.where(hills < 1.5, 0, hills).round().astype(np.uint8)
+    hills = np.where(hills < 1.5, 0, hills).round()
+    hills = hills.astype(np.uint8 if hills.max() < 256 else '<u2')
     head = np.array([west, north, STEP, len(xs), len(zs)], '<i4')
     (city.data / 'hills.bin').write_bytes(head.tobytes() + hills.tobytes())
     print(f'{(hills > 0).mean():.0%} of the area is hills, the highest {hills.max()} m, {np.count_nonzero(hills)} squares')

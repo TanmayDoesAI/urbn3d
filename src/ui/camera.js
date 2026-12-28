@@ -1,4 +1,4 @@
-import { CITY, CITY_NAMES, CITY_TITLES, addressOf } from '../core/city.js';
+import { CITY, CITY_NAMES, CITY_TITLES, HOME, addressOf } from '../core/city.js';
 import { IS_SOUTH_ASIA } from '../core/country.js';
 import { scene, stations } from '../state.js';
 import { t, lang } from '../i18n/index.js';
@@ -54,8 +54,9 @@ const popupHtml = () => {
       ? `<b class="chip" aria-current="true">${name}</b>`
       : `<a class="chip" href="${esc(addressOf(id))}">${name}</a>`;
   });
+  const home = HOME ? `<a class="chip" href="${esc(HOME)}">${t('Map of India')}</a>` : '';
   return (
-    (cities.length > 1 ? `<small>${t('Cities')}</small><div class="chips cities">${cities.join('')}</div>` : '') +
+    (cities.length > 1 ? `<small>${t('Cities')}</small><div class="chips cities">${home}${cities.join('')}</div>` : '') +
     `<small>${t('See the city')}</small><div class="ways">${ways.join('')}</div>` +
     (places.length
       ? `<small>${t('Landmarks')}</small>` +

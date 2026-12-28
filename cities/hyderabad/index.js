@@ -84,7 +84,7 @@ export default {
   hasAirport: true,
   sights: SIGHTS,
   credits: [
-    'Metro lines, stations and exits: OpenStreetMap. Times and fares: press reports of 2025 and 2026, approximate.',
+    'Metro lines, stations and exits: OpenStreetMap. First and last trains and fares: the operator, L&T Metro Rail. Time between trains: approximate.',
     'Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), through Overture Maps Foundation,',
     'including Google Open Buildings (CC BY 4.0) and Microsoft building footprints, under ODbL.',
     'Building heights: World Settlement Footprint 3D by DLR (CC BY 4.0).',

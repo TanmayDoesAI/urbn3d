@@ -12,7 +12,7 @@ import base64, glob, json, math, multiprocessing as mp, os, pickle, struct, sys,
 import numpy as np, pyarrow.parquet as pq, shapely, shapely.ops
 from PIL import Image, ImageDraw
 from build_roads import main_roads
-from city import Hills, read_city
+from city import Hills, believable, read_city
 
 CITY, WORK = read_city(sys.argv[1]), sys.argv[2]
 OUT = str(CITY.data)
@@ -27,6 +27,7 @@ TOWERS = OWN.get('towers', [])                          # towers the map data ge
 MODELS = OWN.get('models', [])                          # drawn as their own models by the 3D view, so their boxes are left out: lat, lon, radius
 UNDER = OWN.get('under', [])                            # outlines of underground stations without the mark that says so: lat, lon, radius
 HUTS = OWN.get('huts', [])                              # areas so dense that the map has only some of their houses: outlines of lat, lon
+WRONG = OWN.get('wrongHeights', [])                     # names of houses whose height is wrong in the map
 t0 = time.time()
 def say(*a): print(f'{time.time() - t0:5.1f}s', *a, flush=True)
 def to_m(c): return np.column_stack(((c[:, 0] - LON0) * KX, -(c[:, 1] - LAT0) * KZ))
@@ -65,8 +66,8 @@ def boxes(part):
     """footprints of one half of the file -> x, z, width, depth, angle, area, height hint, floors hint, kind"""
     k, n = part; f = pq.ParquetFile(f'{WORK}/ov/building.parquet'); out = []
     for rg in range(k, f.num_row_groups, n):
-        t = f.read_row_group(rg, columns=['geometry', 'height', 'num_floors', 'class', 'is_underground', 'level'])
-        g = shapely.from_wkb(t['geometry'].to_numpy(zero_copy_only=False)); H = t['height'].to_numpy(zero_copy_only=False).astype(float); F = t['num_floors'].to_numpy(zero_copy_only=False).astype(float)
+        t = f.read_row_group(rg, columns=['geometry', 'names', 'height', 'num_floors', 'class', 'is_underground', 'level'])
+        g = shapely.from_wkb(t['geometry'].to_numpy(zero_copy_only=False)); H = believable(t['height'].to_pylist(), t['num_floors'].to_pylist(), t['names'].to_pylist() if WRONG else None, WRONG); F = t['num_floors'].to_numpy(zero_copy_only=False).astype(float)
         low = np.isin(np.array(t['class'].to_pylist(), dtype=object).astype(str), ['roof', 'shed', 'garage', 'garages', 'industrial', 'warehouse', 'hangar', 'carport', 'greenhouse', 'stadium', 'grandstand'])
         rail = np.array(t['class'].to_pylist(), dtype=object) == 'train_station'; below = rail & (np.array([v or 0 for v in t['level'].to_pylist()]) < 0) | np.array([bool(v) for v in t['is_underground'].to_pylist()])
         g = shapely.transform(g, to_m); A = shapely.area(g); b = shapely.bounds(g); cx, cz = (b[:, 0] + b[:, 2]) / 2, (b[:, 1] + b[:, 3]) / 2

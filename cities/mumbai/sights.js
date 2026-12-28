@@ -1,4 +1,21 @@
-const sight = (en, hi, note, noteHi, x, z, d, p, a) => ({ name: { en, hi }, note: { en: note, hi: noteHi }, x, z, d, p, a });
+/** The Marathi of the tour: name and note */
+const MARATHI = {
+  'Gateway of India': ['गेटवे ऑफ इंडिया', '1924 पासून बंदराच्या काठी'],
+  'Marine Drive': ['मरीन ड्राइव्ह', 'समुद्राकाठचा राणीचा रत्नहार'],
+  CSMT: ['छत्रपती शिवाजी महाराज टर्मिनस', '1887 चे रेल्वे स्थानक, जागतिक वारसा स्थळ'],
+  'Haji Ali Dargah': ['हाजी अली दर्गा', '1431 पासून एका छोट्या बेटावर'],
+  'Bandra–Worli Sea Link': ['वांद्रे-वरळी सागरी सेतू', 'समुद्रावरून 5.6 किमी, 2009'],
+  'Towers of Lower Parel': ['लोअर परळचे मनोरे', 'भारतातील सर्वात उंच इमारती'],
+  'Wankhede Stadium': ['वानखेडे स्टेडियम', 'येथे भारताने 2011 चा विश्वचषक जिंकला'],
+  Dharavi: ['धारावी', 'दहा लाख लोकांची घरे आणि कारखाने'],
+  'Bandra Kurla Complex': ['वांद्रे कुर्ला संकुल', 'मिठी नदीकाठच्या बँका आणि कार्यालये'],
+  'Global Vipassana Pagoda': ['ग्लोबल विपश्यना पॅगोडा', 'आत एकही खांब नसलेला सोनेरी घुमट'],
+  'Mumbai Airport': ['मुंबई विमानतळ', 'एकमेकांना छेदणाऱ्या दोन धावपट्ट्या'],
+};
+const sight = (en, hi, note, noteHi, x, z, d, p, a) => {
+  const [mr, noteMr] = MARATHI[en];
+  return { name: { en, hi, mr }, note: { en: note, hi: noteHi, mr: noteMr }, x, z, d, p, a };
+};
 
 /** The landmarks of the tour, and how to look at them: distance, tilt and direction */
 export const SIGHTS = [

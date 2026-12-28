@@ -1,7 +1,7 @@
 import { makePlaces } from '../../src/engine/city/rooms.js';
 import { AIRPORT, AIRPORT_BOXES, AIRPORT_ROOFS } from './airport/index.js';
 import { AREAS, PARKED } from './areas.js';
-import { boxes, buildings, clearings, people, rooms, trees } from './landmarks/index.js';
+import { boxes, buildings, clearings, people, pits, rooms, trees } from './landmarks/index.js';
 import { BRIDGES } from './landmarks/river.js';
 import { VEHICLES } from './vehicles.js';
 
@@ -12,6 +12,6 @@ export default {
   bridges: BRIDGES,
   surfaces: AREAS,
   parked: PARKED,
-  landmarks: { buildings, trees, people },
+  landmarks: { buildings, pits, trees, people },
   places: makePlaces({ rooms, clearings, boxes: [...boxes, ...AIRPORT_BOXES], roofs: AIRPORT_ROOFS }),
 };

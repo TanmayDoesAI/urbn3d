@@ -184,6 +184,9 @@ class Metro:
                 return i
         tags = self.tags_near(name, place)
         own = self.build['language']
+        # before the city's own language is read, which may be Hindi
+        if hindi := self.build.get('hindi', {}).get(self.build.get('join', {}).get(shown, shown)):
+            tags = tags | {'name:hi': hindi}
         self.stations.append(
             dict(
                 key=key,
@@ -301,11 +304,14 @@ class Metro:
         return [part for part in parts if part[1] - part[0] > 300]
 
     def add_trains(self, key, line, numbers, marks):
+        runs = [seconds_between(abs(b - a)) for a, b in zip(marks, marks[1:], strict=False)]
+        # as long as the published trip from end to end takes, where that is known
+        slower = (line['minutes'] * 60 - STOP * (len(runs) - 1)) / sum(runs) if 'minutes' in line else 1
         for direction in (1, -1):
             order = list(range(len(numbers)))[::direction]
             arrivals, departures, time = [-45], [0], 0
             for a, b in zip(order, order[1:], strict=False):
-                time += seconds_between(abs(marks[b] - marks[a]))
+                time += runs[min(a, b)] * slower
                 arrivals.append(round(time))
                 time += STOP
                 departures.append(round(time))
@@ -317,14 +323,19 @@ class Metro:
             for kind in self.day_kinds:
                 # Saturday, Sunday and holidays may have hours of their own, or no trains: None
                 hours = line.get('sunday' if kind == 'holiday' else kind, {})
-                self.starts[kind].append([] if hours is None else self.starts_of(line | hours, kind))
+                self.starts[kind].append([] if hours is None else self.starts_of(line | hours, kind, direction))
 
     @staticmethod
-    def starts_of(line, kind):
-        first, last = seconds_of(line['first']), seconds_of(line['last'])
+    def starts_of(line, kind, direction):
+        # one time for both ends, or [from the first station, from the last one]
+        first, last = (seconds_of(line[key] if isinstance(line[key], str) else line[key][direction < 0]) for key in ('first', 'last'))
         peak, calm = (round(minutes * 60) for minutes in line['every'])
         starts, time = [], first
+        # hours in the middle of the day without trains
+        stop, again = (seconds_of(clock) for clock in line.get('pause', ('0:00', '0:00')))
         while time < last:
+            if stop < time < again:
+                time = again
             starts.append(time)
             hour = time / 3600
             is_peak = kind in ('weekday', 'monday') and (8 <= hour < 11.5 or 17 <= hour < 21)
@@ -334,18 +345,20 @@ class Metro:
     # what a trip costs
 
     def fares(self):
-        """From the shortest way, in kilometres for each company, and its price list."""
-        lists = self.build['fares']
+        """From the shortest way, in kilometres or stations for each company, and its price list."""
+        lists, by_stations = self.build['fares'], self.build.get('faresBy') == 'stations'
         following = collections.defaultdict(list)
         for key, line in self.lines.items():
             points = [(self.stations[i]['x'], self.stations[i]['z']) for i in line['st']]
             for a, b, p, q in zip(line['st'], line['st'][1:], points, points[1:], strict=False):
                 company = self.build['lines'][key].get('fare', 'all')
-                following[a].append((b, distance(p, q) / 1000 * 1.05, company))
-                following[b].append((a, distance(p, q) / 1000 * 1.05, company))
+                km = distance(p, q) / 1000 * 1.05
+                share = 1 if by_stations else km
+                following[a].append((b, km, share, company))
+                following[b].append((a, km, share, company))
 
-        def price(company, km):
-            return next((rupees for up_to, rupees in lists[company] if km <= up_to), lists[company][-1][1])
+        def price(company, share):
+            return next((rupees for up_to, rupees in lists[company] if share <= up_to), lists[company][-1][1])
 
         steps, text = [0], []
         for start in range(len(self.stations)):
@@ -356,11 +369,11 @@ class Metro:
                 if km > known[a]:
                     continue
                 cost[a] = sum(price(company, share) for company, share in parts)
-                for b, more, company in following[a]:
+                for b, more, share, company in following[a]:
                     if km + more < known.get(b, 1e9):
                         known[b] = km + more
                         whole = dict(parts)
-                        whole[company] = whole.get(company, 0) + more
+                        whole[company] = whole.get(company, 0) + share
                         heapq.heappush(open_, (km + more, b, tuple(sorted(whole.items()))))
             for end in range(len(self.stations)):
                 rupees = cost.get(end, 0)
@@ -496,9 +509,9 @@ def main():
                 i = min(range(len(points)), key=lambda n: distance(points[n], (station['x'], station['z'])))
                 axes.append(points[max(0, i - 4) : i + 5])
     ids, (steps, fares), exits = metro.ids(), metro.fares(), metro.exits()
-    alias, hindi = metro.build.get('alias', {}), metro.build.get('hindi', {})
+    alias, hindi, local = (metro.build.get(key, {}) for key in ('alias', 'hindi', 'local'))
     stations = [
-        [id, s['name'], s['name'], s['local'] or s['hindi'], round(s['x']), round(s['z']), s['below'], alias.get(s['name'], ''), hindi.get(s['name']) or s['hindi'] or s['local']]
+        [id, s['name'], s['name'], local.get(s['name']) or s['local'] or s['hindi'], round(s['x']), round(s['z']), s['below'], alias.get(s['name'], ''), hindi.get(s['name']) or s['hindi'] or s['local']]
         for id, s in zip(ids, metro.stations, strict=True)
     ]
     net = dict(
